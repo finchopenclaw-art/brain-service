@@ -26,6 +26,8 @@ const RULES: [RegExp, string][] = [
   // How developers write them (card #462): DB_PASSWORD=…, "client_secret": "…", a login inside a URL, known key prefixes.
   [/\b[A-Z0-9_]*(PASSWORD|PASSWD|SECRET|TOKEN|KEY)=["']?[^\s"'<$*{(\[]{6,}(?=["'\s]|$)/, 'a credential'],
   [/\b\w*(password|passwd|secret|token|api_?key)["']?\s*[=:]\s*["']?(?!process\.|import\.|env\b|os\.)(?=[^\s"']*\d)[^\s"'<$*{(\[]{8,}(?=["'\s,;]|$)/i, 'a credential'],
+  // A key sent in a header (x-app-key: …), and a long hex token named as one.
+  [/\b[a-z][\w-]*-key["']?\s*[=:]\s*["']?(?=[^\s"']*\d)[^\s"'<$*{(\[]{8,}|\b(token|secret|key)\s+["'`]?[0-9a-f]{24,}\b/i, 'a credential'],
   [/\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]*:(?![*<$]|password@)[^\s@/]+@/i, 'a login inside a web or database address'],
   [/\bAKIA[0-9A-Z]{16}\b|\bxox[abeoprs]-[A-Za-z0-9-]{10,}|\bAIza[A-Za-z0-9_-]{30,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./, 'a credential'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk|pk|rk)[-_][A-Za-z0-9_-]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bBearer [A-Za-z0-9._-]{20,}/, 'a credential'],
