@@ -10,6 +10,7 @@ import 'dotenv/config';
 import pg from 'pg';
 import { schemaFor } from './lib/share.mjs';
 import { runShare } from './lib/share-run.mjs';
+import { sensitiveDetail } from '../dist/capture-guard.js';
 
 const [, , cmd] = process.argv;
 const flag = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -43,7 +44,7 @@ async function run() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const r = await runShare(client, dept);
+    const r = await runShare(client, dept, { sensitiveDetail });
     await client.query('COMMIT');
     console.log(`[${new Date().toISOString()}] ${schema}: ${r.shared} shared, ${r.held} held back, ${r.inbound} saves copied to Brain.`);
   } catch (e) {

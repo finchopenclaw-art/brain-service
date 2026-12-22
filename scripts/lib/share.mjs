@@ -27,10 +27,32 @@ const EXCLUDE = [
   [/\b(stripe|card-testing|credit card)\b/i, 'payments'],
 ];
 
+/**
+ * Technology's notes are about tokens, Canvas and Stripe, so holding back the word alone would hold back nearly all of
+ * them (Scott 2026-12-22, card #462). These departments drop the word rules for credentials, student topics and payments;
+ * holdReason() then looks for the detail itself with the guard on department saves.
+ */
+const TECHNICAL_DEPTS = new Set(['tech']);
+const TECHNICAL_EXCLUDE = [
+  EXCLUDE[0],
+  [/\b(greenwood|i-?ready|ilearn)\b/i, 'student data'],
+  [/\b(salary|salaries|payroll|personnel|disciplin\w*|performance review|hr matter|fired)\b/i, 'personnel'],
+];
+
+const isTechnical = (dept) => TECHNICAL_DEPTS.has(dept);
+
 /** null when a thought may be offered; otherwise the reason it is held back. */
-export function exclusionReason(content) {
-  for (const [re, why] of EXCLUDE) if (re.test(content)) return why;
+export function exclusionReason(content, dept) {
+  for (const [re, why] of isTechnical(dept) ? TECHNICAL_EXCLUDE : EXCLUDE) if (re.test(content)) return why;
   return null;
+}
+
+/** exclusionReason, plus the detail check a technical department needs in place of the word rules. */
+export function holdReason(content, dept, sensitiveDetail) {
+  const why = exclusionReason(content, dept);
+  if (why || !isTechnical(dept)) return why;
+  if (typeof sensitiveDetail !== 'function') throw new Error(`${dept} notes need the detail check (npm run build)`);
+  return sensitiveDetail(content);
 }
 
 /**

@@ -1,0 +1,29 @@
+{
+  "department": "tech",
+  "label": "Technology",
+  "note": "Candidate searches for seeding brain_tech from Scott's brain (card #462). Every candidate is reviewed by Scott before it is copied.",
+  "queries": [
+    "staff portal WordPress staff.ciesc.org forms and signage",
+    "driver education website Gravity Forms pipeline",
+    "Stripe payments on CIESC websites debit card ACH",
+    "Canvas and Genius integration sync problem",
+    "Traefik DNS subdomain certificate setup",
+    "n8n workflow gotcha",
+    "Gmail add-on Google Workspace admin install",
+    "Zoom app and room calendar integration",
+    "Slack app bot setup",
+    "SvelteKit Svelte bug found and fixed",
+    "working with Claude Code sessions worktrees and checkpoints",
+    "Netlify site hosting and forms",
+    "security rules for web apps and sign-in"
+  ],
+  "topics": [
+    "Traefik",
+    "n8n",
+    "WordPress",
+    "Gravity Forms",
+    "Claude Code"
+  ],
+  "threshold": 0.45,
+  "per_query": 15
+}

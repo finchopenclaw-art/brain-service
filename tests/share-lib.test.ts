@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error plain .mjs helper
-import { schemaFor, exclusionReason, renderReview, approvedIds, taggedBody, departmentNote } from '../scripts/lib/share.mjs';
+import { schemaFor, exclusionReason, holdReason, renderReview, approvedIds, taggedBody, departmentNote } from '../scripts/lib/share.mjs';
+import { sensitiveDetail } from '../src/capture-guard.js';
 
 describe('schemaFor', () => {
   it('builds brain_<dept>', () => expect(schemaFor('coop')).toBe('brain_coop'));
@@ -58,4 +59,22 @@ describe('departmentNote', () => {
   it('says who saved it and when', () =>
     expect(departmentNote('Piazza sends late', 'koneil@ciesc.org', '2026-11-06T18:00:00Z', 'coop'))
       .toBe('[coop-brain] Saved by koneil@ciesc.org on 2026-11-06: Piazza sends late'));
+});
+
+describe('holdReason for the Technology brain', () => {
+  const tech = (t: string) => holdReason(t, 'tech', sensitiveDetail);
+  it.each([
+    'The Canvas token expires every 90 days; renew it before the term starts',
+    'Student sign-ups sync from Gravity Forms to Stripe overnight',
+    'TLS termination happens at Traefik',
+  ])('lets a technical note through: %s', (t) => expect(tech(t)).toBeNull());
+  it.each([
+    ['[adgs-quotes] Supabase paused', 'other project'],
+    ['Greenwood i-Ready drop landed', 'student data'],
+    ['salary schedule for the office', 'personnel'],
+    ['WEBHOOK_SECRET=whsec_a1b2c3d4e5', 'a credential'],
+    ['Student ID 4471823 failed to sync', 'a student ID'],
+  ])('holds back %s', (t, why) => expect(tech(t)).toBe(why));
+  it('refuses to run without the detail check', () => expect(() => holdReason('hello', 'tech')).toThrow(/detail check/));
+  it('leaves the co-op word rules as they were', () => expect(holdReason('rotated a token', 'coop', sensitiveDetail)).toBe('credential'));
 });

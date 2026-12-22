@@ -3,12 +3,12 @@
 //
 //   out: a note in `brain` opened by [share:<dept>], through the exclusion rules, into the department brain.
 //   in:  what a department member saved (not Scott, not seeded notes), into `brain`, labeled with who saved it.
-import { schemaFor, exclusionReason, taggedBody, departmentNote } from './share.mjs';
+import { schemaFor, holdReason, taggedBody, departmentNote } from './share.mjs';
 
 /** Scott saves into the department brain too; his own notes already live with him. */
 const OWNER = 'scox@ciesc.org';
 
-export async function runShare(client, dept, { owner = OWNER, by = 'nightly' } = {}) {
+export async function runShare(client, dept, { owner = OWNER, by = 'nightly', sensitiveDetail } = {}) {
   const schema = schemaFor(dept);
   const result = { shared: 0, held: 0, inbound: 0 };
 
@@ -21,7 +21,7 @@ export async function runShare(client, dept, { owner = OWNER, by = 'nightly' } =
   for (const t of tagged.rows) {
     const body = taggedBody(t.content, dept);
     if (!body) continue;
-    const why = exclusionReason(body);
+    const why = holdReason(body, dept, sensitiveDetail);
     if (why) {
       await client.query(`INSERT INTO brain_admin.share_held (source_id, target_schema, reason) VALUES ($1, $2, $3)`, [t.id, schema, why]);
       result.held++;

@@ -16,7 +16,7 @@ import 'dotenv/config';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { schemaFor, exclusionReason, renderReview, approvedIds } from './lib/share.mjs';
+import { schemaFor, holdReason, renderReview, approvedIds } from './lib/share.mjs';
 
 const [, , cmd] = process.argv;
 const flag = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -30,6 +30,7 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 async function candidates() {
   const cfg = JSON.parse(readFileSync(fileURLToPath(new URL(`../departments/${dept}.json`, import.meta.url)), 'utf8'));
   const { getEmbedding } = await import('../dist/embeddings.js');
+  const { sensitiveDetail } = await import('../dist/capture-guard.js');
 
   let since = null;
   if (has('new')) {
@@ -67,7 +68,7 @@ async function candidates() {
   const keep = [];
   for (const c of found.values()) {
     // A [share:<dept>] tag is Scott's explicit pick; it still passes the exclusions.
-    const why = exclusionReason(c.content);
+    const why = holdReason(c.content, dept, sensitiveDetail);
     if (why) held[why] = (held[why] ?? 0) + 1;
     else keep.push(c);
   }

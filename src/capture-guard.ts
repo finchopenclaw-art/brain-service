@@ -20,8 +20,14 @@ const RULES: [RegExp, string][] = [
   [/\b(salary|salaries|payroll|hourly wage)\b/i, 'pay details'],
   [/\b(performance review|performance improvement plan|disciplinary|disciplined|written up|HR (complaint|matter|issue|investigation)|was fired|got fired|medical leave|FMLA)\b/i, 'a personnel matter'],
   // Credentials
-  [/\b(password|passcode|passwd|pwd)\b\s*(is|was|=|:)/i, 'a password'],
-  [/\b(api[ _-]?key|secret key|access token|private key|client secret)\b\s*(is|was|=|:)/i, 'a credential'],
+  // "The password is stored in 1Password" says where it lives, not what it is (card #462).
+  [/\b(password|passcode|passwd|pwd)\b\s*(=|:|(is|was)\b(?!\s+(stored|kept|saved|held|in|missing|required|wrong|expired)\b))/i, 'a password'],
+  [/\b(api[ _-]?key|secret key|access token|private key|client secret)\b\s*(=|:|(is|was)\b(?!\s+(stored|kept|saved|held|in|missing|required|wrong|expired)\b))/i, 'a credential'],
+  // How developers write them (card #462): DB_PASSWORD=…, "client_secret": "…", a login inside a URL, known key prefixes.
+  [/\b[A-Z0-9_]*(PASSWORD|PASSWD|SECRET|TOKEN|KEY)=["']?[^\s"'<$*{(\[]{6,}(?=["'\s]|$)/, 'a credential'],
+  [/\b\w*(password|passwd|secret|token|api_?key)["']?\s*[=:]\s*["']?(?!process\.|import\.|env\b|os\.)(?=[^\s"']*\d)[^\s"'<$*{(\[]{8,}(?=["'\s,;]|$)/i, 'a credential'],
+  [/\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]*:(?![*<$]|password@)[^\s@/]+@/i, 'a login inside a web or database address'],
+  [/\bAKIA[0-9A-Z]{16}\b|\bxox[abeoprs]-[A-Za-z0-9-]{10,}|\bAIza[A-Za-z0-9_-]{30,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./, 'a credential'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk|pk|rk)[-_][A-Za-z0-9_-]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bBearer [A-Za-z0-9._-]{20,}/, 'a credential'],
   // Account numbers
   // "card #48" is a work card, so a card has to be named as a payment card.
