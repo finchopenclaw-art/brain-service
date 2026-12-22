@@ -68,6 +68,7 @@ export function buildMcpServer(): McpServer {
           `Captured: ${new Date(t.created_at).toLocaleDateString()}`,
           `Type: ${(m.type as string) || 'unknown'}`,
         ];
+        if (m.captured_by) parts.push(`Saved by: ${m.captured_by as string}`);
         if (t.source === 'org') parts.push('From: CIESC org reference (shared with every department)');
         if (Array.isArray(m.topics) && m.topics.length) parts.push(`Topics: ${(m.topics as string[]).join(', ')}`);
         if (Array.isArray(m.people) && m.people.length) parts.push(`People: ${(m.people as string[]).join(', ')}`);
@@ -98,7 +99,7 @@ export function buildMcpServer(): McpServer {
       const formatted = thoughts.map((t, i) => {
         const m = t.metadata;
         const tags = Array.isArray(m.topics) ? (m.topics as string[]).join(', ') : '';
-        return `${i + 1}. [${new Date(t.created_at).toLocaleDateString()}] (${(m.type as string) || '??'}${tags ? ' - ' + tags : ''})\n   ${t.content}`;
+        return `${i + 1}. [${new Date(t.created_at).toLocaleDateString()}] (${(m.type as string) || '??'}${tags ? ' - ' + tags : ''}${m.captured_by ? ' - saved by ' + (m.captured_by as string) : ''})\n   ${t.content}`;
       });
       return { content: [{ type: 'text' as const, text: `${thoughts.length} recent thought(s):\n\n${formatted.join('\n\n')}` }] };
     } catch (err) {
